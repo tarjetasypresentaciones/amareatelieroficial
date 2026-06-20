@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarjeta de Presentación Digital - Amaré Atelier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4e9e1; /* Tono de fondo suave */
+        }
+        .font-serif-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+        .card-container {
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,1) 30%);
+            border: 1px solid #d1d5db; /* Borde gris claro */
+        }
+        .profile-image-container {
+            position: relative;
+            height: 250px;
+        }
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            mask-image: linear-gradient(to top, transparent 0%, black 50%);
+            -webkit-mask-image: linear-gradient(to top, transparent 0%, black 50%);
+        }
+        .profile-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #4a3b31;
+        }
+        .link-button {
+            background-color: #58300B; /* Color corporativo Amaré */
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(88, 48, 11, 0.15);
+        }
+        .link-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(88, 48, 11, 0.35);
+        }
+        
+        /* Estilos para el Popup */
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+            max-height: 90vh;
+        }
+        .modal-content.bordered {
+            border: 2px solid #58300B; /* Borde elegante en color de Amaré */
+        }
+        
+        /* --- ESTILOS TARJETA HOLOGRÁFICA --- */
+        .holographic {
+            position: relative;
+            overflow: hidden;
+            background: transparent; /* El fondo lo da el contenido interior */
+            border-radius: 1.5rem; /* Esquinas redondeadas XL */
+        }
+        .holographic::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200%;
+            height: 200%;
+            z-index: 1;
+            transform: translate(-50%, -50%);
+            background: conic-gradient(
+                from 0deg,
+                #58300B, #f4e9e1, #8B5A2B, #ffffff, #58300B
+            );
+            animation: rotate-border 8s linear infinite;
+        }
+        .holographic::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            z-index: 2;
+            background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.2) 50%, transparent 65%);
+            transform: translateX(-100%) skewX(-20deg);
+            transition: transform 0.8s ease-in-out;
+        }
+        .holographic-content {
+            position: relative;
+            z-index: 3;
+            background: #ffffff;
+            border-radius: calc(1.5rem - 3px);
+            margin: 3px;
+        }
+        .holographic:hover::before { animation-duration: 2.66s; }
+        .holographic:hover::after { transform: translateX(50%) skewX(-20deg); }
+        
+        @keyframes rotate-border {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        .holographic-text { color: #4a3b31; }
+
+        .instruction-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            vertical-align: middle;
+            margin: 0 4px;
+        }
+        
+        /* Estilos Calendario */
+        .calendar-day.disabled {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        .calendar-day.today {
+            font-weight: bold;
+            background-color: #58300B !important;
+            color: white !important;
+        }
+        .calendar-day.selected {
+            background-color: #4a3b31 !important;
+            color: white !important;
+        }
+        .time-slot.selected {
+            background-color: #58300B;
+            color: white;
+        }
+
+        /* Estilos de respuesta AI */
+        .ai-response-container p {
+            margin-bottom: 0.75rem;
+        }
+        .ai-response-container strong {
+            color: #58300B;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <!-- Contenedor principal de la tarjeta -->
+    <div class="card-container w-full sm:m-4 sm:rounded-3xl overflow-hidden">
+        <div class="profile-image-container">
+            <!-- Icono Instalar Tarjeta -->
+            <a href="#" id="install-button" class="absolute top-4 left-4 z-10 bg-[#58300B] p-3 rounded-full text-white hover:brightness-110 transition-all shadow-md" aria-label="Instalar Tarjeta">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/><path d="M12 6v8"/><path d="m9 11 3 3 3-3"/></svg>
+            </a>
+            
+            <!-- Icono Llamar -->
+            <a href="tel:+573026699762" class="absolute top-4 right-4 z-10 bg-[#58300B] p-3 rounded-full text-white hover:brightness-110 transition-all shadow-md" aria-label="Llamar">
+                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </a>
+            
+            <img src="https://i.postimg.cc/76Qnsf86/Whats-App-Image-2026-05-24-at-10-01-04-PM.jpg"
+                 alt="Foto de perfil de Amaré Atelier"
+                 class="profile-image"
+                 onerror="this.onerror=null;this.src='https://placehold.co/400x400/f4e9e1/4a3b31?text=AA';">
+            
+            <div class="profile-overlay p-4 sm:p-6">
+                <h1 class="text-3xl sm:text-4xl font-serif-elegant font-bold mt-2">Amaré Atelier</h1>
+                <p class="text-sm tracking-wider uppercase text-[#58300B] font-semibold">Wellness room, nails and Spa.</p>
+            </div>
+        </div>
+
+        <div class="p-4 sm:p-6 text-center">
+            <h2 class="text-xl font-serif-elegant text-[#4a3b31]">¡Bienvenido/a!</h2>
+            <p class="text-xs text-gray-500 mb-6">Toca para interactuar</p>
+
+            <div class="space-y-4">
+                <!-- Botón de Agendamiento -->
+                <a href="#" id="agendamiento-button" class="link-button flex items-center justify-center w-full p-4 rounded-xl text-base sm:text-lg font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <span>Haz tu agendamiento</span>
+                </a>
+
+                <!-- Botón Asistente AI de Relajación y Estilo -->
+                <a href="#" id="ai-assistant-button" class="link-button flex items-center justify-center w-full p-4 rounded-xl text-base sm:text-lg font-semibold bg-gradient-to-r from-[#58300B] to-[#8B5A2B] border border-[#d4af37]/30">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3 text-[#d4af37]"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+                    <span>✨ Consultar Asistente IA</span>
+                </a>
+
+                <a href="https://wa.me/+573026699762" target="_blank" class="link-button flex items-center justify-center w-full p-4 rounded-xl text-base sm:text-lg font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    <span>Escríbeme a WhatsApp</span>
+                </a>
+                
+                <a href="#" id="services-button" class="link-button flex items-center justify-center w-full p-4 rounded-xl text-base sm:text-lg font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                    <span>Experiencias Amaré</span>
+                </a>
+
+                <a href="#" id="course-button" class="link-button flex items-center justify-center w-full p-4 rounded-xl text-base sm:text-lg font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><path d="M15 10l4 4m0 0l-4 4m4-4H3M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    <span>Conoce Amaré Atelier</span>
+                </a>
+                
+                <a href="https://maps.app.goo.gl/W43QB8yDiEQ4oRGp9" target="_blank" class="link-button flex items-center justify-center w-full p-4 rounded-xl text-base sm:text-lg font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    <span>Mi localización</span>
+                </a>
+
+                <a href="#" id="qr-button" class="link-button flex items-center justify-center w-full p-4 rounded-xl text-base sm:text-lg font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
+                    <span>Compartir QR</span>
+                </a>
+
+                <a href="#" id="save-contact-button" class="link-button flex items-center justify-center w-full p-4 rounded-xl text-base sm:text-lg font-medium">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span>Guardar Contacto</span>
+                </a>
+            </div>
+        </div>
+        
+        <div class="text-center p-4 sm:p-6 pt-2">
+            <a href="mailto:contacto@amareatelier.com" class="text-[#4a3b31] hover:text-[#58300B] transition-colors">@amareatelier</a>
+        </div>
+    </div>
+
+    <!-- Modal del Asistente IA de Bienestar -->
+    <div id="ai-assistant-modal" class="modal fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none">
+        <div class="modal-content bordered bg-white w-full max-w-md mx-auto transform scale-95 rounded-2xl overflow-y-auto max-h-[90vh] text-[#4a3b31]">
+            <div class="relative p-5 sm:p-6">
+                <!-- Botón de Cerrar -->
+                <button id="close-ai-modal-button" class="absolute top-3 right-3 text-gray-400 hover:text-[#58300B] transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+                
+                <div class="text-center mb-4">
+                    <h2 class="text-2xl font-serif-elegant font-bold text-[#58300B] flex items-center justify-center gap-2">
+                        <span>✨ Amaré IA</span>
+                        <!-- Botón para expandir configuración / alimentación de IA -->
+                        <button id="toggle-ai-settings-btn" class="text-gray-400 hover:text-[#58300B] transition-colors ml-1" title="Alimentar conocimientos de IA">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        </button>
+                    </h2>
+                    <p class="text-xs text-gray-500 mt-1">Tu asesora virtual de relajación, uñas y spa.</p>
+                </div>
+
+                <!-- PANEL DE CONFIGURACIÓN / ALIMENTACIÓN DE IA -->
+                <div id="ai-settings-panel" class="hidden my-4 p-4 bg-[#58300B]/5 rounded-xl border border-[#58300B]/10 text-xs">
+                    <p class="font-semibold mb-1 text-[#58300B]">Alimentar conocimientos de la IA:</p>
+                    <p class="text-gray-500 mb-3">Pega aquí el texto de tu catálogo, servicios, precios, políticas u horarios (todo lo que está en tu enlace QR). La IA lo recordará de inmediato al chatear.</p>
+                    <textarea id="ai-custom-knowledge" rows="6" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#58300B] focus:outline-none text-xs text-gray-800" placeholder="Ejemplo: Ofrecemos manicura semipermanente por $30, masaje corporal de piedras calientes por $80. Abrimos de lunes a sábado de 9:00 AM a 7:00 PM..."></textarea>
+                    <div class="flex justify-between items-center mt-2">
+                        <span id="ai-settings-status" class="text-green-600 font-medium hidden">¡Información guardada con éxito!</span>
+                        <button id="save-ai-settings-btn" class="bg-[#58300B] text-white px-3 py-1.5 rounded-lg hover:bg-opacity-90 font-medium ml-auto">Guardar Información</button>
+                    </div>
+                </div>
+
+                <!-- Input y Chips de Sugerencia -->
+                <div class="space-y-4">
+                    <div class="bg-amber-50/50 p-3 rounded-xl border border-amber-100">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-amber-900 mb-2">Sugerencias rápidas:</label>
+                        <div class="flex flex-wrap gap-2">
+                            <button class="ai-suggestion-chip text-xs bg-white hover:bg-[#58300B] hover:text-white border border-gray-200 py-1.5 px-3 rounded-full transition-all">
+                                💅 Recomendación de uñas elegantes
+                            </button>
+                            <button class="ai-suggestion-chip text-xs bg-white hover:bg-[#58300B] hover:text-white border border-gray-200 py-1.5 px-3 rounded-full transition-all">
+                                💆‍♀️ Ritual para aliviar el estrés
+                            </button>
+                            <button class="ai-suggestion-chip text-xs bg-white hover:bg-[#58300B] hover:text-white border border-gray-200 py-1.5 px-3 rounded-full transition-all">
+                                ✨ Cuidado de pies cansados
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <textarea id="ai-user-input" rows="3" class="w-full p-3 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#58300B] resize-none" placeholder="Describe cómo te sientes hoy o para qué evento te estás preparando (ej: 'Tengo una boda de noche y vestido verde, ¿qué uñas me recomiendan?')..."></textarea>
+                    </div>
+
+                    <button id="send-ai-query-btn" class="link-button w-full p-3 rounded-xl font-medium flex items-center justify-center gap-2">
+                        <span>✨ Generar Ritual Personalizado</span>
+                    </button>
+                </div>
+
+                <!-- Contenedor de Respuesta -->
+                <div id="ai-response-wrapper" class="mt-6 border-t border-gray-100 pt-4 hidden">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-[#58300B] mb-2">Tu recomendación exclusiva:</h4>
+                    <div id="ai-response-loader" class="flex flex-col items-center justify-center py-6 hidden">
+                        <svg class="animate-spin h-8 w-8 text-[#58300B] mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <p class="text-xs text-gray-500 italic animate-pulse">Tejiendo tu ritual de relajación...</p>
+                    </div>
+                    <div id="ai-response-content" class="ai-response-container text-sm text-gray-700 bg-amber-50/20 p-4 rounded-xl border border-amber-100/40 leading-relaxed overflow-y-auto max-h-[250px]">
+                        <!-- La respuesta de Gemini se renderizará aquí -->
+                    </div>
+                    
+                    <!-- Botón de Acción Directo -->
+                    <div id="ai-booking-suggestion" class="mt-4 hidden">
+                        <button id="ai-book-now-btn" class="w-full bg-[#58300B] text-white hover:bg-opacity-90 py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            <span>📅 Agendar Recomendación Ahora</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup / Modal de Servicios -->
+    <div id="services-modal" class="modal fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none">
+        <div class="modal-content bordered bg-white w-full max-w-md mx-auto transform scale-95 rounded-2xl">
+            <div class="p-4 sm:p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="text-xl sm:text-2xl font-serif-elegant text-[#4a3b31]">Experiencias Amaré</h3>
+                    <button id="close-modal-button" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+                <!-- Servicios reales del spa y de Amaré Atelier -->
+                <div class="space-y-3 text-[#4a3b31]">
+                    <div class="flex justify-between items-center border-b border-gray-200 pb-2"><span>Nails Spa Premium</span><span class="font-bold">$45</span></div>
+                    <div class="flex justify-between items-center border-b border-gray-200 pb-2"><span>Masaje Relajante Amaré (1 hr)</span><span class="font-bold">$75</span></div>
+                    <div class="flex justify-between items-center border-b border-gray-200 pb-2"><span>Limpieza Facial de Lujo</span><span class="font-bold">$60</span></div>
+                    <div class="flex justify-between items-center"><span>Exfoliación con Sales de Baño</span><span class="font-bold">$40</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Popup / Modal de Especialistas (Video de Canva de Amaré Atelier) -->
+    <div id="course-modal" class="modal fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none">
+        <div class="modal-content bordered bg-white w-full max-w-md mx-auto transform scale-95 rounded-2xl overflow-auto">
+            <div class="relative p-4 sm:p-6 text-center">
+                <button id="close-course-modal-button" class="absolute top-2 right-2 text-gray-400 hover:text-gray-600 transition-colors z-40">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+                
+                <h2 class="text-xl sm:text-3xl font-serif-elegant text-[#4a3b31] mb-2">Toma un tiempo para ti</h2>
+                <p class="text-gray-600 mb-6 text-sm">Deja el mundo afuera, aquí el tiempo es tuyo.</p>
+
+                <!-- Video de Presentación de Canva de Amaré Atelier integrado -->
+                <div class="relative w-full aspect-video rounded-xl shadow-lg overflow-hidden mb-2 bg-gray-100">
+                    <iframe class="absolute top-0 left-0 w-full h-full border-0" 
+                            src="https://www.canva.com/design/DAHHtGtSn4w/watch?embed" 
+                            allowfullscreen="allowfullscreen" 
+                            allow="fullscreen">
+                    </iframe>
+                </div>
+
+                <!-- Fallback link in case iframe blocks inside sandboxed viewer -->
+                <a href="https://www.canva.com/design/DAHHtGtSn4w/watch" target="_blank" class="text-xs text-[#58300B] font-medium hover:underline mb-6 block">
+                    ¿No carga el video? Míralo directamente en Canva ↗
+                </a>
+
+                <!-- Puntos Clave de Amaré con Iconos Uniformes -->
+                <div class="space-y-3 text-left mb-6 max-w-sm mx-auto">
+                     <div class="flex items-center">
+                         <svg class="w-6 h-6 mr-3 text-[#58300B] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                         <span class="text-[#4a3b31] text-sm">Personal atento.</span>
+                     </div>
+                      <div class="flex items-center">
+                          <svg class="w-6 h-6 mr-3 text-[#58300B] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                          <span class="text-[#4a3b31] text-sm">Siempre pendiente de ofrecerte lo mejor.</span>
+                      </div>
+                      <div class="flex items-center">
+                          <svg class="w-6 h-6 mr-3 text-[#58300B] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                          <span class="text-[#4a3b31] text-sm">Tu Satisfacción es nuestro fin.</span>
+                      </div>
+                </div>
+
+                <!-- Botón de Reserva Rápida -->
+                <button id="book-from-about-btn" class="link-button w-full max-w-sm mx-auto p-4 rounded-xl text-lg inline-block font-semibold">
+                    ✨ Reservar mi Espacio
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Popup / Modal de Instalación -->
+    <div id="install-modal" class="modal fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none">
+        <div style="background-color: #f4e9e1;" class="modal-content bordered w-full max-w-md mx-auto transform scale-95 rounded-2xl overflow-auto text-[#4a3b31]">
+            <div class="relative p-6">
+                <button id="close-install-modal-button" class="absolute top-2 right-2 text-gray-400 hover:text-[#4a3b31] transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+                <h2 class="text-3xl font-serif-elegant mb-4 text-center">¿Cómo instalar?</h2>
+                <p class="text-center text-gray-600 mb-6 text-sm">Sigue estos pasos para añadir un acceso directo en tu móvil.</p>
+
+                <!-- Instrucciones iOS -->
+                <div class="mb-6 bg-white/50 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg mb-2">En iPhone (Safari)</h3>
+                    <ol class="list-none space-y-3">
+                        <li class="flex items-start">
+                            <span class="w-5 text-right mr-2">1.</span>
+                            <span>Toca el icono de <strong>Compartir</strong><svg class="instruction-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-5 text-right mr-2">2.</span>
+                            <span>Busca y selecciona <strong>"Añadir a inicio"</strong><svg class="instruction-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-5 text-right mr-2">3.</span>
+                            <span>¡Listo! La tarjeta aparecerá como una app.</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- Instrucciones Android -->
+                 <div class="bg-white/50 p-4 rounded-lg">
+                    <h3 class="font-bold text-lg mb-2">En Android (Chrome)</h3>
+                    <ol class="list-none space-y-3">
+                        <li class="flex items-start">
+                            <span class="w-5 text-right mr-2">1.</span>
+                            <span>Toca los <strong>tres puntos</strong><svg class="instruction-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-5 text-right mr-2">2.</span>
+                            <span>Selecciona <strong>"Instalar aplicación"</strong>.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-5 text-right mr-2">3.</span>
+                            <span>Confirma y la tarjeta se añadirá a tu pantalla.</span>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Popup / Modal de QR -->
+    <div id="qr-modal" class="modal fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none">
+        <div style="background-color: #f4e9e1;" class="modal-content bordered w-full max-w-sm mx-auto transform scale-95 rounded-2xl overflow-auto text-[#4a3b31]">
+            <div class="relative p-6 sm:p-8 text-center">
+                 <button id="close-qr-modal-button" class="absolute top-2 right-2 text-gray-400 hover:text-[#4a3b31] transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+                <h2 class="text-xl sm:text-2xl font-serif-elegant mb-4">Comparte mi Tarjeta</h2>
+                <div class="flex justify-center mb-4">
+                     <img id="qr-code-img" src="" alt="Código QR" class="rounded-lg shadow-md bg-white p-2">
+                </div>
+                <p class="text-gray-600 text-sm">Escanea el código para abrir mi tarjeta digital.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Popup / Modal de Agendamiento -->
+    <div id="agendamiento-modal" class="modal fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none">
+        <div class="modal-content bordered bg-white w-full max-w-sm mx-auto transform scale-95 rounded-2xl overflow-auto text-[#4a3b31]">
+            <div class="relative p-4 sm:p-6">
+                <button id="close-agendamiento-modal-button" class="absolute top-2 right-2 text-gray-400 hover:text-[#4a3b31] transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+                <h2 class="text-xl sm:text-2xl font-serif-elegant mb-4 text-center">Agenda tu Cita</h2>
+                
+                <div id="calendar-container" class="mb-6">
+                    <!-- El calendario se generará aquí -->
+                </div>
+
+                <div id="time-slots-container" class="mb-6 hidden">
+                    <!-- Las horas se generarán aquí -->
+                </div>
+
+                <a href="#" id="confirm-booking-btn" class="link-button w-full p-4 rounded-xl text-lg inline-block text-center opacity-60 pointer-events-none">
+                    Selecciona Fecha y Hora
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de modales genérica
+        const setupModal = (triggerId, modalId, closeButtonId) => {
+            const triggerButton = document.getElementById(triggerId);
+            const modal = document.getElementById(modalId);
+            if (!triggerButton || !modal) return;
+            
+            const modalContent = modal.querySelector('.modal-content');
+            const closeButton = document.getElementById(closeButtonId);
+
+            const openModal = (e) => {
+                if (e) e.preventDefault();
+                document.body.style.overflow = 'hidden';
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                if (modalContent) modalContent.classList.remove('scale-95');
+            };
+
+            const closeModal = () => {
+                document.body.style.overflow = '';
+                if (modalContent) modalContent.classList.add('scale-95');
+                modal.classList.add('opacity-0');
+                setTimeout(() => modal.classList.add('pointer-events-none'), 300);
+            };
+
+            triggerButton.addEventListener('click', openModal);
+            if (closeButton) closeButton.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => { 
+                if (e.target === modal) closeModal(); 
+            });
+
+            return { openModal, closeModal };
+        };
+
+        // Configuración del Calendario
+        let agendamientoModalController = null;
+        const setupCalendar = () => {
+            const calendarContainer = document.getElementById('calendar-container');
+            const timeSlotsContainer = document.getElementById('time-slots-container');
+            if (!calendarContainer || !timeSlotsContainer) return;
+
+            let selectedDate = null;
+            let selectedTime = null;
+            let currentDate = new Date();
+            currentDate.setDate(1);
+
+            const renderCalendar = () => {
+                const month = currentDate.getMonth();
+                const year = currentDate.getFullYear();
+                const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+                const firstDayOfMonth = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                let calendarHTML = `
+                    <div class="flex justify-between items-center mb-4">
+                        <button id="prev-month" class="p-2 rounded-full hover:bg-gray-200 transition-colors">&lt;</button>
+                        <h3 class="font-bold text-lg text-[#58300B]">${monthNames[month]} ${year}</h3>
+                        <button id="next-month" class="p-2 rounded-full hover:bg-gray-200 transition-colors">&gt;</button>
+                    </div>
+                    <div class="grid grid-cols-7 text-center text-xs text-gray-500 mb-2">
+                        <div>Do</div><div>Lu</div><div>Ma</div><div>Mi</div><div>Ju</div><div>Vi</div><div>Sá</div>
+                    </div>
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-center">`;
+
+                for (let i = 0; i < firstDayOfMonth; i++) {
+                    calendarHTML += `<div></div>`;
+                }
+
+                const today = new Date();
+
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const dayDate = new Date(year, month, i);
+                    let classes = 'calendar-day p-2 rounded-full cursor-pointer hover:bg-gray-200 text-sm';
+                    
+                    const dayOfWeek = dayDate.getDay();
+                    if (dayOfWeek === 0 || dayOfWeek === 6) { // Domingos y Sábados no disponibles
+                        classes += ' disabled text-gray-300';
+                    } else if (dayDate.setHours(0,0,0,0) < today.setHours(0,0,0,0)) {
+                        classes += ' disabled text-gray-300';
+                    }
+
+                    if (dayDate.setHours(0,0,0,0) === today.setHours(0,0,0,0)) {
+                        classes += ' today';
+                    } 
+                    if (selectedDate && dayDate.setHours(0,0,0,0) === selectedDate.setHours(0,0,0,0)) {
+                        classes += ' selected';
+                    }
+                    
+                    calendarHTML += `<div class="${classes}" data-date="${year}-${month + 1}-${i}">${i}</div>`;
+                }
+
+                calendarHTML += `</div>
+                    <div id="day-unavailable-notification" class="text-red-500 text-xs text-center mt-2 h-4"></div>
+                `;
+                calendarContainer.innerHTML = calendarHTML;
+                
+                document.getElementById('prev-month').addEventListener('click', () => {
+                    currentDate.setMonth(currentDate.getMonth() - 1);
+                    renderCalendar();
+                });
+                
+                document.getElementById('next-month').addEventListener('click', () => {
+                    currentDate.setMonth(currentDate.getMonth() + 1);
+                    renderCalendar();
+                });
+
+                document.querySelectorAll('.calendar-day').forEach(day => {
+                    day.addEventListener('click', (e) => { 
+                         const notification = document.getElementById('day-unavailable-notification');
+                         notification.textContent = '';
+                         
+                         if(e.target.classList.contains('disabled')) {
+                             notification.textContent = 'Este día no está disponible.';
+                             setTimeout(() => { notification.textContent = ''; }, 2000);
+                             return;
+                         }
+
+                         const dateParts = e.target.dataset.date.split('-');
+                         selectedDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+                         selectedTime = null; // Reiniciar hora seleccionada
+                         
+                         // Actualizar botón al estado inactivo
+                         const confirmBtn = document.getElementById('confirm-booking-btn');
+                         confirmBtn.classList.add('opacity-60', 'pointer-events-none');
+                         confirmBtn.textContent = "Selecciona la hora";
+                         
+                         renderCalendar();
+                         renderTimeSlots();
+                    });
+                });
+            };
+            
+            const renderTimeSlots = () => {
+                const slots = ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+                let slotsHTML = `
+                    <h3 class="text-lg font-bold text-center mb-4 text-[#58300B]">Selecciona una hora</h3>
+                    <div class="grid grid-cols-3 gap-2 text-center text-sm">`;
+                    
+                slots.forEach(slot => {
+                    slotsHTML += `<div class="time-slot p-2 border rounded-lg cursor-pointer hover:bg-gray-200 transition-colors">${slot}</div>`;
+                });
+                slotsHTML += `</div>`;
+                
+                timeSlotsContainer.innerHTML = slotsHTML;
+                timeSlotsContainer.classList.remove('hidden');
+
+                document.querySelectorAll('.time-slot').forEach(slot => {
+                    slot.addEventListener('click', e => { 
+                         document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                         e.target.classList.add('selected');
+                         selectedTime = e.target.textContent;
+                         updateConfirmButton();
+                    });
+                });
+            };
+
+            const updateConfirmButton = () => {
+                const confirmBtn = document.getElementById('confirm-booking-btn');
+                if (!confirmBtn || !selectedDate || !selectedTime) return;
+                
+                const formattedDate = selectedDate.toLocaleDateString('es-ES', {
+                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                });
+                
+                const message = `Hola Amaré Atelier, me gustaría agendar una cita para el día ${formattedDate} a las ${selectedTime}.`;
+                confirmBtn.href = `https://wa.me/+573026699762?text=${encodeURIComponent(message)}`;
+                confirmBtn.target = "_blank";
+                confirmBtn.classList.remove('opacity-60', 'pointer-events-none');
+                confirmBtn.textContent = "Confirmar Cita";
+            };
+
+            renderCalendar();
+        };
+
+        // Configuración de la API de Gemini (Asistente Amaré IA)
+        const setupAI = () => {
+            const aiModalController = setupModal('ai-assistant-button', 'ai-assistant-modal', 'close-ai-modal-button');
+            const sendBtn = document.getElementById('send-ai-query-btn');
+            const userInput = document.getElementById('ai-user-input');
+            const responseWrapper = document.getElementById('ai-response-wrapper');
+            const responseLoader = document.getElementById('ai-response-loader');
+            const responseContent = document.getElementById('ai-response-content');
+            const bookingSuggestion = document.getElementById('ai-booking-suggestion');
+            const bookNowBtn = document.getElementById('ai-book-now-btn');
+            
+            // Elementos del panel de alimentación/conocimientos de IA
+            const toggleSettingsBtn = document.getElementById('toggle-ai-settings-btn');
+            const settingsPanel = document.getElementById('ai-settings-panel');
+            const customKnowledgeInput = document.getElementById('ai-custom-knowledge');
+            const saveSettingsBtn = document.getElementById('save-ai-settings-btn');
+            const settingsStatus = document.getElementById('ai-settings-status');
+
+            // Cargar datos previamente guardados para la IA
+            if (customKnowledgeInput) {
+                customKnowledgeInput.value = localStorage.getItem('amare_ai_knowledge') || '';
+            }
+
+            // Alternar panel de alimentación de conocimientos
+            if (toggleSettingsBtn && settingsPanel) {
+                toggleSettingsBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    settingsPanel.classList.toggle('hidden');
+                });
+            }
+
+            // Guardar nuevos conocimientos de la IA en LocalStorage
+            if (saveSettingsBtn && customKnowledgeInput) {
+                saveSettingsBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    localStorage.setItem('amare_ai_knowledge', customKnowledgeInput.value);
+                    if (settingsStatus) {
+                        settingsStatus.classList.remove('hidden');
+                        setTimeout(() => {
+                            settingsStatus.classList.add('hidden');
+                        }, 2500);
+                    }
+                });
+            }
+
+            // Función de llamada a Gemini con reintentos y retroceso exponencial
+            const callGeminiAPI = async (prompt, systemInstruction) => {
+                const apiKey = ""; // El entorno de ejecución inyecta la clave automáticamente
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] }
+                };
+
+                const maxRetries = 5;
+                let delay = 1000;
+
+                for (let i = 0; i < maxRetries; i++) {
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            return data.candidates?.[0]?.content?.parts?.[0]?.text || "Lo siento, no pude procesar tu solicitud.";
+                        }
+                    } catch (error) {
+                        // Error capturado, se reintenta silenciosamente
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+                throw new Error("No pudimos conectar con el Asistente Amaré IA. Por favor, intenta de nuevo.");
+            };
+
+            const parseMarkdownToHTML = (text) => {
+                // Conversión ultra-simple de Markdown a HTML elegante
+                return text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/^- (.*?)$/gm, '• $1')
+                    .replace(/\n/g, '<br>');
+            };
+
+            const handleAISubmit = async (queryText) => {
+                if (!queryText.trim()) return;
+
+                // UI Loading state
+                responseWrapper.classList.remove('hidden');
+                responseLoader.classList.remove('hidden');
+                responseContent.classList.add('hidden');
+                bookingSuggestion.classList.add('hidden');
+                responseContent.innerHTML = "";
+
+                // Recuperar la información alimentada por la usuaria
+                const savedKnowledge = localStorage.getItem('amare_ai_knowledge') || '';
+                const defaultKnowledge = `Servicios oficiales: Nails Spa Premium: $45, Masaje Relajante Amaré (1 hr): $75, Limpieza Facial de Lujo: $60, Exfoliación con Sales de Baño: $40.`;
+
+                const systemInstruction = `Eres la asistente virtual exclusiva de Amaré Atelier - Wellness room, nails and Spa.
+Tu tono es sumamente relajante, sofisticado, cálido y elegante. 
+Ayuda a las usuarias a seleccionar rituales de relajación o estilos de uñas basados en su estado de ánimo, dolores corporales, estrés o vestimenta para ocasiones especiales.
+Sé clara, breve (máximo 3 párrafos cortos) y haz hincapié en que estos rituales de lujo están diseñados especialmente para consentirlas. 
+
+Aquí tienes la información oficial actualizada de Amaré Atelier que debes usar para responder con total precisión:
+${savedKnowledge ? savedKnowledge : defaultKnowledge}
+
+Sugiéreles agendar un espacio para que nuestras especialistas las traten como reinas. No inventes precios diferentes de la lista que te acabo de dar.`;
+
+                try {
+                    const rawAnswer = await callGeminiAPI(queryText, systemInstruction);
+                    const parsedHTML = parseMarkdownToHTML(rawAnswer);
+                    
+                    responseLoader.classList.add('hidden');
+                    responseContent.classList.remove('hidden');
+                    responseContent.innerHTML = parsedHTML;
+                    bookingSuggestion.classList.remove('hidden');
+                } catch (error) {
+                    responseLoader.classList.add('hidden');
+                    responseContent.classList.remove('hidden');
+                    responseContent.innerHTML = `<p class="text-red-500 font-medium">⚠️ Error: No fue posible conectar con Amaré IA. Por favor, revisa tu conexión a internet o intenta más tarde.</p>`;
+                }
+            };
+
+            // Evento enviar
+            sendBtn.addEventListener('click', () => {
+                handleAISubmit(userInput.value);
+            });
+
+            // Manejar chips de sugerencia rápida
+            document.querySelectorAll('.ai-suggestion-chip').forEach(chip => {
+                chip.addEventListener('click', (e) => {
+                    const text = e.target.textContent.trim();
+                    userInput.value = `Quiero una sugerencia sobre: ${text}`;
+                    handleAISubmit(userInput.value);
+                });
+            });
+
+            // Agendar directamente desde la IA
+            bookNowBtn.addEventListener('click', () => {
+                // Cerrar modal de IA
+                aiModalController.closeModal();
+                // Abrir modal de Agendamiento
+                if (agendamientoModalController) {
+                    agendamientoModalController.openModal();
+                }
+            });
+        };
+
+        // Configuración de Guardar Contacto (VCF)
+        const setupSaveContact = () => {
+            const saveButton = document.getElementById('save-contact-button');
+            if (!saveButton) return;
+
+            saveButton.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                // Contenido de la vCard
+                const vCard = `BEGIN:VCARD\nVERSION:3.0\nFN:Amaré Atelier\nORG:Wellness room, nails and Spa\nTEL;TYPE=WORK,VOICE:+573026699762\nEMAIL:contacto@amareatelier.com\nEND:VCARD`;
+
+                // Crear un Blob
+                const blob = new Blob([vCard], { type: 'text/vcard;charset=utf-8' });
+
+                // Crear link temporal de descarga
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'AmareAtelier.vcf';
+
+                // Simular click
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+        };
+
+        // Inicialización general al cargar el DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            setupModal('services-button', 'services-modal', 'close-modal-button');
+            const courseModalController = setupModal('course-button', 'course-modal', 'close-course-modal-button');
+            setupModal('install-button', 'install-modal', 'close-install-modal-button');
+            setupModal('qr-button', 'qr-modal', 'close-qr-modal-button');
+            
+            // Asignar controlador de agendamiento para poder abrirlo remotamente
+            agendamientoModalController = setupModal('agendamiento-button', 'agendamiento-modal', 'close-agendamiento-modal-button');
+            
+            // Vincular el botón "Reservar mi Espacio" dentro del modal "Toma un tiempo para ti" para abrir calendario
+            const bookFromAboutBtn = document.getElementById('book-from-about-btn');
+            if (bookFromAboutBtn) {
+                bookFromAboutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    courseModalController.closeModal();
+                    if (agendamientoModalController) agendamientoModalController.openModal();
+                });
+            }
+
+            setupCalendar();
+            setupSaveContact();
+            setupAI(); // Lanzar configuración del asistente de Inteligencia Artificial
+            
+            // Generación dinámica del QR usando la URL actual
+            const qrImg = document.getElementById('qr-code-img');
+            if (qrImg) {
+                const currentUrl = window.location.href;
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(currentUrl)}`;
+            }
+        });
+    </script>
+</body>
+</html>
